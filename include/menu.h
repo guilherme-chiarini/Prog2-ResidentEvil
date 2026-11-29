@@ -1,7 +1,7 @@
 #ifndef MENU_H
 #define MENU_H
 
-#include <stdbool.h>
+#include "tipos.h"
 
 typedef enum {
     TELA_MENU_INICIAL,
@@ -21,6 +21,7 @@ typedef enum {
     ACAO_VOLTAR_MENU,
     ACAO_SAIR
 } ACAO_MENU;
+
 ACAO_MENU atualizarDesenharMenuInicial(bool temSaveDisponivel);
 ACAO_MENU atualizarDesenharMenuPausa(bool jogoSalvoFeedback);
 ACAO_MENU atualizarDesenharTelaFim(bool vitoria, int pontuacaoFinal, const char *motivoDerrota);
