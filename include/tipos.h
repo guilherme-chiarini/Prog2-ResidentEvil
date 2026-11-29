@@ -4,10 +4,10 @@
 #define LIN 20
 #define COL 40
 
-typedef enum {
-    FALSE, // FALSE = 0
-    TRUE    // TRUE = 1
-} BOOLEANO;
+#define true 1
+#define false 0
+
+typedef int bool;
 
 typedef struct {
     int linha;
