@@ -1,6 +1,14 @@
 #ifndef TIPOS_H
 #define TIPOS_H
 
+#define LIN 20
+#define COL 40
+
+typedef enum {
+    FALSE, // FALSE = 0
+    TRUE    // TRUE = 1
+} BOOLEANO;
+
 typedef struct {
     int linha;
     int coluna;
