@@ -1,13 +1,10 @@
+#include <stdbool.h>
+
 #ifndef TIPOS_H
 #define TIPOS_H
 
 #define LIN 20
 #define COL 40
-
-#define true 1
-#define false 0
-
-typedef int bool;
 
 typedef struct {
     int linha;
