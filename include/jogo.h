@@ -32,7 +32,7 @@ typedef struct JOGO {
 } JOGO;
 
 // Inicializando funções aqui para que outros arquivos que utilizem essas funcoes saibam sua assinatura
-int carregarMapa(const char *caminhoArquivo, JOGO *jogo);
+bool carregarMapa(const char *caminhoArquivo, JOGO *jogo);
 
 void liberarDadosMapa(JOGO *jogo);
 
