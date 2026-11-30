@@ -7,7 +7,8 @@
 
 typedef struct {
     
-    POSICAO posicao;
+    MOVIMENTO movimento;
+    POSICAO posicaoInicial;
 
     int vida;
     int pontuacao;
