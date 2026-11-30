@@ -160,7 +160,7 @@ static void removerQuebraDeLinha(char *linha)
  * Os elementos moveis sao cadastrados nos vetores de JOGO.
  */
 
-static int processarLinha(JOGO *jogo, const char *linha,
+bool processarLinha(JOGO *jogo, const char *linha,
                           int numeroLinha,
                           int *encontrouJogador, int *encontrouSaida)
 {
@@ -180,23 +180,24 @@ static int processarLinha(JOGO *jogo, const char *linha,
 
             case 'P':
                 if (*encontrouJogador)
-                    return 0;
+                    return false;
 
                 jogo->mapa.posicaoInicial = posicao;
-                *encontrouJogador = 1;
+                *encontrouJogador = true;
                 jogo->mapa.terreno[indiceTerreno][coluna] = ' ';
                 break;
 
             case 'Z': {
                 ZUMBI zumbi = {0};
 
-                zumbi.posicao = posicao;
+                zumbi.movimento.posicaoAtual = posicao;
+                zumbi.movimento.posicaoAnterior = posicao;
                 zumbi.posicaoInicial = posicao;
                 zumbi.tempoMovimento = 0.0f;
                 zumbi.intervaloMovimento = INTERVALO_ZUMBI;
 
                 if (!adicionarZumbi(jogo, zumbi))
-                    return 0;
+                    return false;
 
                 jogo->mapa.terreno[indiceTerreno][coluna] = ' ';
                 break;
@@ -219,7 +220,7 @@ static int processarLinha(JOGO *jogo, const char *linha,
                     kit.tipo = KIT_TIPO_C;
 
                 if (!adicionarKit(jogo, kit))
-                    return 0;
+                    return false;
 
                 jogo->mapa.terreno[indiceTerreno][coluna] = ' ';
                 break;
@@ -240,7 +241,7 @@ static int processarLinha(JOGO *jogo, const char *linha,
                     abrigo.tipoAceito = KIT_TIPO_C;
 
                 if (!adicionarAbrigo(jogo, abrigo))
-                    return 0;
+                    return false;
 
                 jogo->mapa.terreno[indiceTerreno][coluna] = ' ';
                 break;
@@ -255,7 +256,7 @@ static int processarLinha(JOGO *jogo, const char *linha,
                 portao.duracaoEstado = DURACAO_ESTADO_PORTAO;
 
                 if (!adicionarPortao(jogo, portao))
-                    return 0;
+                    return false;
 
                 jogo->mapa.terreno[indiceTerreno][coluna] = ' ';
                 break;
@@ -263,24 +264,24 @@ static int processarLinha(JOGO *jogo, const char *linha,
 
             case 'S':
                 if (*encontrouSaida)
-                    return 0;
+                    return false;
 
                 jogo->mapa.posicaoSaida = posicao;
                 jogo->mapa.temSaida = true;
-                *encontrouSaida = 1;
+                *encontrouSaida = true;
                 break;
 
             default:
                 fprintf(stderr,
                         "Caractere invalido '%c' na linha %d, coluna %d.\n",
                         caractere, numeroLinha + 1, coluna + 1);
-                return 0;
+                return false;
         }
     }
 
     jogo->mapa.terreno[indiceTerreno][COL] = '\0';
 
-    return 1;
+    return true;
 }
 
 static int alocarTerreno(JOGO *jogo)
@@ -314,8 +315,8 @@ bool carregarMapa(const char *caminhoArquivo, JOGO *jogo)
     FILE *arquivo;
     char linha[TAMANHO_LINHA];
     int tempo;
-    int encontrouJogador = 0;
-    int encontrouSaida = 0;
+    int encontrouJogador = false;
+    int encontrouSaida = false;
     int numeroLinha = 0;
 
     JOGO novo = {0};
@@ -374,8 +375,7 @@ bool carregarMapa(const char *caminhoArquivo, JOGO *jogo)
             goto erro;
         }
 
-        if (!processarLinha(&novo, linha, numeroLinha,
-                            &encontrouJogador, &encontrouSaida)) {
+        if (!processarLinha(&novo, linha, numeroLinha, &encontrouJogador, &encontrouSaida)) {
             fprintf(stderr,
                     "Erro ao processar a linha %d do mapa.\n",
                     numeroLinha + 1);
@@ -408,7 +408,10 @@ bool carregarMapa(const char *caminhoArquivo, JOGO *jogo)
     }
 
     /* Inicializacao basica do jogador. */
-    novo.jogador.posicao = novo.mapa.posicaoInicial;
+    novo.jogador.movimento.posicaoAtual = novo.mapa.posicaoInicial;
+    novo.jogador.movimento.posicaoAnterior = novo.mapa.posicaoInicial;
+    novo.jogador.posicaoInicial = novo.mapa.posicaoInicial;
+
     novo.jogador.vida = 3;
     novo.jogador.pontuacao = 0;
     novo.jogador.topo = -1;
