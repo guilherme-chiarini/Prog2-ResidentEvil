@@ -118,7 +118,7 @@ void desenharJogo(const JOGO *jogo) {
         int x = offsetX + jogo->portoes[i].posicao.coluna * tamCelula;
         int y = offsetY + jogo->portoes[i].posicao.linha * tamCelula;
 
-        if (jogo->portoes[i].estado == FECHADO) {
+        if (jogo->portoes[i].estadoPortao == true) {
             DrawRectangle(x, y, tamCelula, tamCelula, MAROON);
             DrawRectangleLines(x + 2, y + 2, tamCelula - 4, tamCelula - 4, RED);
         } else {
@@ -128,7 +128,7 @@ void desenharJogo(const JOGO *jogo) {
 
     // 4. Kits no mapa
     for (int i = 0; i < jogo->quantidadeKits; i++) {
-        if (jogo->kits[i].estado == KIT_NO_MAPA) {
+        if (jogo->kits[i].estadoKit == KIT_NO_MAPA) {
             int cx = offsetX + jogo->kits[i].posicao.coluna * tamCelula + tamCelula / 2;
             int cy = offsetY + jogo->kits[i].posicao.linha * tamCelula + tamCelula / 2;
             Color cor = WHITE;
