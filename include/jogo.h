@@ -7,7 +7,7 @@
 #include "mapa.h"
 #include "zumbis.h"
 
-typedef struct {
+typedef struct JOGO {
   MAPA mapa;
   JOGADOR jogador;
 
@@ -30,5 +30,10 @@ typedef struct {
   int fase;
   float tempoRestante;
 } JOGO;
+
+// Inicializando funções aqui para que outros arquivos que utilizem essas funcoes saibam sua assinatura
+int carregarMapa(const char *caminhoArquivo, JOGO *jogo);
+
+void liberarDadosMapa(JOGO *jogo);
 
 #endif
