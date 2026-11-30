@@ -14,6 +14,8 @@ typedef struct {
 
     // Define posicao inicial do jogador
     POSICAO posicaoInicial;
+
+    // Define posicao da saida
     POSICAO posicaoSaida;
 
     bool temSaida;
