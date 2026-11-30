@@ -1,3 +1,5 @@
+#include <stdio.h>
+
 #include "menu.h"
 #include "interface.h"
 #include "raylib.h"
@@ -63,7 +65,7 @@ ACAO_MENU atualizarDesenharMenuPausa(bool jogoSalvoFeedback) {
     float btnW = 320, btnH = 55;
     float btnX = (LARGURA_TELA - btnW) / 2.0f;
 
-    if (desenharBotao((Rectangle){btnX, 270, btnW, btnH}, "CONTINUAR", true) || IsKeyPressed(KEY_ESCAPE)) {
+    if (desenharBotao((Rectangle){btnX, 270, btnW, btnH}, "CONTINUAR", true)) {
         acao = ACAO_CONTINUAR;
     }
     if (desenharBotao((Rectangle){btnX, 345, btnW, btnH}, "SALVAR JOGO", true)) {
