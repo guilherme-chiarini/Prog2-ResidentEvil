@@ -11,6 +11,11 @@ typedef struct {
     int coluna;
 } POSICAO;
 
+typedef struct {
+    POSICAO posicaoAtual;
+    POSICAO posicaoAnterior;
+} MOVIMENTO;
+
 typedef enum {
     CIMA,       // CIMA = 0 
     BAIXO,      // BAIXO = 1
