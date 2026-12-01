@@ -3,20 +3,8 @@
 #include <string.h>
 #include <errno.h>
 
+#include "mapa.h"
 #include "jogo.h"
-
-/*
- * Protótipo do carregador de mapas.
- *
- * Formato esperado:
- *   primeira linha: tempo da fase em segundos
- *   linhas seguintes: mapa formado pelos caracteres definidos no enunciado
- *
- * O JOGO passado deve estar vazio/inicializado com:
- *   JOGO jogo = {0};
- *
- * Ao carregar com sucesso, os dados dinâmicos passam a pertencer a jogo.
- */
 
 #define TAMANHO_LINHA 512
 #define INTERVALO_ZUMBI 0.5f
@@ -160,7 +148,7 @@ static void removerQuebraDeLinha(char *linha)
  * Os elementos moveis sao cadastrados nos vetores de JOGO.
  */
 
-bool processarLinha(JOGO *jogo, const char *linha,
+static bool processarLinha(JOGO *jogo, const char *linha,
                           int numeroLinha,
                           int *encontrouJogador, int *encontrouSaida)
 {
@@ -190,8 +178,8 @@ bool processarLinha(JOGO *jogo, const char *linha,
             case 'Z': {
                 ZUMBI zumbi = {0};
 
-                zumbi.movimento.posicaoAtual = posicao;
-                zumbi.movimento.posicaoAnterior = posicao;
+                zumbi.posicao = posicao;
+                zumbi.posicaoAnterior = posicao;
                 zumbi.posicaoInicial = posicao;
                 zumbi.tempoMovimento = 0.0f;
                 zumbi.intervaloMovimento = INTERVALO_ZUMBI;
@@ -210,6 +198,7 @@ bool processarLinha(JOGO *jogo, const char *linha,
 
                 kit.id = jogo->quantidadeKits;
                 kit.posicao = posicao;
+                kit.posicao_original = posicao;
                 kit.estadoKit = KIT_NO_MAPA;
 
                 if (caractere == 'a')
@@ -408,9 +397,10 @@ bool carregarMapa(const char *caminhoArquivo, JOGO *jogo)
     }
 
     /* Inicializacao basica do jogador. */
-    novo.jogador.movimento.posicaoAtual = novo.mapa.posicaoInicial;
-    novo.jogador.movimento.posicaoAnterior = novo.mapa.posicaoInicial;
+    novo.jogador.posicao = novo.mapa.posicaoInicial;
     novo.jogador.posicaoInicial = novo.mapa.posicaoInicial;
+    novo.jogador.posicaoAnterior = novo.mapa.posicaoInicial;
+
 
     novo.jogador.vida = 3;
     novo.jogador.pontuacao = 0;

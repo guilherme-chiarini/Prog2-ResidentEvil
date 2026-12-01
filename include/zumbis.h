@@ -4,14 +4,14 @@
 #include "tipos.h"
 
 typedef struct {
-    MOVIMENTO movimento;
+    POSICAO posicao;
     POSICAO posicaoInicial;
+    POSICAO posicaoAnterior;
+
+    DIRECAO direcao;
 
     float tempoMovimento;
     float intervaloMovimento;
 } ZUMBI;
-
-void atualizarZumbi(ZUMBI *zumbi, char mapa[LIN][COL]);
-void iniciarZumbi(ZUMBI *zumbi, POSICAO inicial, char mapa[LIN][COL]);
 
 #endif

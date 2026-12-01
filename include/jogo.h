@@ -31,9 +31,7 @@ typedef struct JOGO {
   float tempoRestante;
 } JOGO;
 
-// Inicializando funções aqui para que outros arquivos que utilizem essas funcoes saibam sua assinatura
 bool carregarMapa(const char *caminhoArquivo, JOGO *jogo);
-
 void liberarDadosMapa(JOGO *jogo);
 
 #endif

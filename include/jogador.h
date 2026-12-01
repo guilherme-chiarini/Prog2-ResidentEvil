@@ -8,10 +8,9 @@
 
 typedef struct {
 
-    // MOVIMENTO movimento;
     POSICAO posicao;
-    POSICAO posicao_inicial;
-    POSICAO posicao_anterior;
+    POSICAO posicaoInicial;
+    POSICAO posicaoAnterior;
 
     int vida;
     int pontuacao;
@@ -43,6 +42,11 @@ void aplicar_colisao_zumbi(JOGADOR *jogador, KIT *kits, int total_kits);
 void reiniciar_jogador_por_tempo(JOGADOR *jogador, KIT *kits, int total_kits);
 
 void atualizar_feedback_jogador(JOGADOR *jogador, float dt);
-void desenhar_HUD_entregas(const JOGADOR *jogador, const KIT *kits, int total_kits, int fase, float tempo_restante, bool portoes_abertos);
+void desenhar_HUD_entregas(const JOGADOR *jogador, 
+    const KIT *kits, 
+    int total_kits, 
+    int fase, 
+    float tempo_restante, 
+    bool portoes_abertos);
 
 #endif
