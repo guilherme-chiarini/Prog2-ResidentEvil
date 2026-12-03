@@ -2,7 +2,7 @@
 #define MENU_H
 
 #include "tipos.h"
-
+#include <stdbool.h>
 typedef enum {
     TELA_MENU_INICIAL,
     TELA_JOGANDO,
