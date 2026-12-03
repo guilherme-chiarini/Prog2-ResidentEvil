@@ -11,4 +11,11 @@ typedef struct {
     int coluna;
 } POSICAO;
 
+typedef enum{
+    CIMA,
+    BAIXO,
+    ESQUERDA,
+    DIREITA
+} DIRECAO;
+
 #endif

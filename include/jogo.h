@@ -28,10 +28,18 @@ typedef struct JOGO {
   int quantidadePortoes;
 
   int fase;
+  float tempoInicial;
   float tempoRestante;
+
+  bool partidaEncerrada;
+  bool vitoria;
 } JOGO;
 
 bool carregarMapa(const char *caminhoArquivo, JOGO *jogo);
 void liberarDadosMapa(JOGO *jogo);
+
+bool inicializarJogo(JOGO *jogo, const char *caminhoMapa);
+void atualizarJogo(JOGO *jogo, float delta, bool simulacaoAtiva);
+void liberarJogo(JOGO *jogo);
 
 #endif

@@ -1,4 +1,5 @@
 #include "logica.h"
+#include "raylib.h"
 
 static POSICAO proximaPosicao(POSICAO atual, DIRECAO direcao) {
     POSICAO nova = atual;

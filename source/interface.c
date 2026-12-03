@@ -28,7 +28,7 @@ static void desenharHUD(const JOGO *jogo) {
     DrawText(TextFormat("TEMPO: %02ds", tempoExibido), 200, 45, 22, corTempo);
 
     // Carga (Pilha LIFO de kits)
-    int qtdCarga = jogo->jogador.topo + 1;
+    int qtdCarga = jogo->jogador.pilha.topo + 1;
     DrawText(TextFormat("CARGA (%d/%d):", qtdCarga, CAPACIDADE_PILHA), 430, 15, 22, SKYBLUE);
 
     for (int i = 0; i < CAPACIDADE_PILHA; i++) {
@@ -36,8 +36,8 @@ static void desenharHUD(const JOGO *jogo) {
         int boxY = 42;
         DrawRectangleLines(boxX, boxY, 45, 28, LIGHTGRAY);
 
-        if (i <= jogo->jogador.topo) {
-            int idKit = jogo->jogador.pilha[i];
+        if (i <= jogo->jogador.pilha.topo) {
+            int idKit = jogo->jogador.pilha.mochila[i].chave;
             const char *letra = "?";
             Color corKit = WHITE;
 

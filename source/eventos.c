@@ -1,4 +1,5 @@
 #include "jogo.h"
+#include "logica.h"
 
 #include <math.h>
 
@@ -61,6 +62,6 @@ bool atualizarCronometro(JOGO *jogo, float delta, bool simulacaoAtiva) {
     return false;
 }
 
-int obterTempoExibido(JOGO *jogo) {
+int obterTempoExibido(const JOGO *jogo) {
     return (int)ceil(jogo->tempoRestante);
 }

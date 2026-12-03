@@ -12,7 +12,7 @@ bool detectarContato(JOGO *jogo);
 bool resolverColisao(JOGO *jogo);
 
 void iniciarZumbi(ZUMBI *zumbi, MAPA *mapa, PORTAO portoes[], int quantidadePortoes);
-void atualizarZumbis(JOGO *jogo, float delta, bool simulacaoAtiva);
+void atualizarZumbis(JOGO *jogo, bool simulacaoAtiva);
 
 void iniciarPortoes(JOGO *jogo);
 void atualizarPortoes(JOGO *jogo, float delta, bool simulacaoAtiva);

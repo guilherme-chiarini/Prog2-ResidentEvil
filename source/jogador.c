@@ -1,8 +1,8 @@
 #include "jogador.h"
 #include "raylib.h"
 
-static bool celula_transitavel(char **mapa, int linhas, int colunas, int linha, int coluna, bool portoes_abertos) {
-    if (linha < 0 || linha >= linhas || coluna < 0 || coluna >= colunas) {
+static bool celula_transitavel(char **mapa, int linha, int coluna, bool portoes_abertos) {
+    if (linha < 0 || linha >= LIN || coluna < 0 || coluna >= COL) {
         return false;
     }
 
@@ -28,7 +28,7 @@ void inicializar_jogador(JOGADOR *jogador, POSICAO pos_inicial) {
     jogador->pontuacao = 0;
     jogador->pontuacao_entrada = 0;
 
-    jogador->topo = -1;
+    jogador->pilha.topo = -1;
     jogador->timing_ultimo_passo = 0.25;
 
     jogador->mensagem_feedback[0] = '\0';
@@ -36,7 +36,7 @@ void inicializar_jogador(JOGADOR *jogador, POSICAO pos_inicial) {
 }
 
 float obter_intervalo_movimento(const JOGADOR *jogador) {
-    int qtd_kits = jogador->topo + 1;
+    int qtd_kits = jogador->pilha.topo + 1;
 
     switch (qtd_kits) {
         case 0:  return 0.25f;
@@ -47,7 +47,7 @@ float obter_intervalo_movimento(const JOGADOR *jogador) {
     }
 }
 
-void atualizar_movimento_jogador(JOGADOR *jogador, char **mapa, int linhas, int colunas, bool portoes_abertos, float dt) {
+void atualizar_movimento_jogador(JOGADOR *jogador, char **mapa, bool portoes_abertos, float dt) {
     jogador->posicaoAnterior = jogador->posicao;
 
     double intervalo = (double)obter_intervalo_movimento(jogador);
@@ -80,7 +80,7 @@ void atualizar_movimento_jogador(JOGADOR *jogador, char **mapa, int linhas, int 
     int nova_linha = jogador->posicao.linha + d_linha;
     int nova_coluna = jogador->posicao.coluna + d_coluna;
 
-    if (celula_transitavel(mapa, linhas, colunas, nova_linha, nova_coluna, portoes_abertos)) {
+    if (celula_transitavel(mapa, nova_linha, nova_coluna, portoes_abertos)) {
         jogador->posicao.linha = nova_linha;
         jogador->posicao.coluna = nova_coluna;
         jogador->timing_ultimo_passo = 0.0;

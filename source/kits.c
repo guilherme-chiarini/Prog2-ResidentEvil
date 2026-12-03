@@ -26,30 +26,26 @@ int buscar_indice_kit(const KIT *kits, int total_kits, int id_kit) {
 }
 
 bool pilha_vazia(const JOGADOR *jogador) {
-    return jogador->topo == -1;
+    return jogador->pilha.topo == -1;
 }
 
 bool pilha_cheia(const JOGADOR *jogador) {
-    return jogador->topo == CAPACIDADE_PILHA - 1;
+    return jogador->pilha.topo == CAPACIDADE_PILHA - 1;
 }
 
 bool empilhar_kit(JOGADOR *jogador, int id_kit) {
-    if (pilha_cheia(jogador)) {
-        return false;
-    }
+    if (pilha_cheia(jogador)) return false;
 
-    jogador->topo++;
-    jogador->pilha[jogador->topo] = id_kit;
+    jogador->pilha.topo++;
+    jogador->pilha.mochila[jogador->pilha.topo].chave = id_kit;
     return true;
 }
 
 int desempilhar_kit(JOGADOR *jogador) {
-    if (pilha_vazia(jogador)) {
-        return -1;
-    }
+    if (pilha_vazia(jogador)) return -1;
 
-    int id_kit = jogador->pilha[jogador->topo];
-    jogador->topo--;
+    int id_kit = jogador->pilha.mochila[jogador->pilha.topo].chave;
+    jogador->pilha.topo--;
     return id_kit;
 }
 
@@ -57,7 +53,7 @@ int obter_id_kit_topo(const JOGADOR *jogador) {
     if (pilha_vazia(jogador)) {
         return -1;
     }
-    return jogador->pilha[jogador->topo];
+    return jogador->pilha.mochila[jogador->pilha.topo].chave;
 }
 
 void interagir_espaco(JOGADOR *jogador, KIT *kits, int total_kits, const ABRIGO *abrigos, int total_abrigos) {
@@ -137,12 +133,12 @@ void desenhar_carga_hud(const JOGADOR *jogador, const KIT *kits, int total_kits)
     if (pilha_vazia(jogador)) {
         snprintf(texto_carga, sizeof(texto_carga), "CARGA: vazia (0/3)");
     } else {
-        int qtd = jogador->topo + 1;
+        int qtd = jogador->pilha.topo + 1;
         int pos = snprintf(texto_carga, sizeof(texto_carga), "CARGA (%d/3): ", qtd);
-        for (int i = 0; i <= jogador->topo; i++) {
-            int idx = buscar_indice_kit(kits, total_kits, jogador->pilha[i]);
+        for (int i = 0; i <= jogador->pilha.topo; i++) {
+            int idx = buscar_indice_kit(kits, total_kits, jogador->pilha.mochila[i].chave);
             char letra = (idx != -1) ? obter_letra_tipo_kit(kits[idx].tipo) : '?';
-            if (i == jogador->topo) {
+            if (i == jogador->pilha.topo) {
                 pos += snprintf(texto_carga + pos, sizeof(texto_carga) - pos, "[%c (TOPO)]", letra);
             } else {
                 pos += snprintf(texto_carga + pos, sizeof(texto_carga) - pos, "[%c] -> ", letra);

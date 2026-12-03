@@ -336,6 +336,7 @@ bool carregarMapa(const char *caminhoArquivo, JOGO *jogo)
         return false;
     }
 
+    novo.tempoInicial = (float)tempo;
     novo.tempoRestante = (float)tempo;
 
     /* Aloca previamente o terreno de dimensoes fixas. */
@@ -404,7 +405,7 @@ bool carregarMapa(const char *caminhoArquivo, JOGO *jogo)
 
     novo.jogador.vida = 3;
     novo.jogador.pontuacao = 0;
-    novo.jogador.topo = -1;
+    novo.jogador.pilha.topo = -1;
 
     fclose(arquivo);
 
