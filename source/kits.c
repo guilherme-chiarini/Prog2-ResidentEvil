@@ -127,7 +127,14 @@ void atualizar_feedback_kits(JOGADOR *jogador, float dt) {
     }
 }
 
-void desenhar_carga_hud(const JOGADOR *jogador, const KIT *kits, int total_kits) {
+void resetar_todos_os_kits(KIT *kits, int total_kits) {
+    for (int i = 0; i < total_kits; i++) {
+        kits[i].estadoKit = KIT_NO_MAPA;
+        kits[i].posicao = kits[i].posicao_original;
+    }
+}
+
+/*void desenhar_carga_hud(const JOGADOR *jogador, const KIT *kits, int total_kits) {
     char texto_carga[128];
 
     if (pilha_vazia(jogador)) {
@@ -152,4 +159,5 @@ void desenhar_carga_hud(const JOGADOR *jogador, const KIT *kits, int total_kits)
         int largura_msg = MeasureText(jogador->mensagem_feedback, 20);
         DrawText(jogador->mensagem_feedback, 1580 - largura_msg, 850, 20, YELLOW);
     }
-}
+} 
+*/
