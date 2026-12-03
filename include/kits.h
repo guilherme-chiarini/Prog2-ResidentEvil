@@ -42,8 +42,9 @@ int obter_id_kit_topo(const JOGADOR *jogador);
 void interagir_espaco(JOGADOR *jogador, KIT *kits, int total_kits, const ABRIGO *abrigos, int total_abrigos);
 int contar_kits_pendentes(const KIT *kits, int total_kits);
 bool saida_liberada(const KIT *kits, int total_kits);
+void resetar_todos_os_kits(KIT *kits, int total_kits);
 
 void atualizar_feedback_kits(JOGADOR *jogador, float dt);
-void desenhar_carga_hud(const JOGADOR *jogador, const KIT *kits, int total_kits);
+//void desenhar_carga_hud(const JOGADOR *jogador, const KIT *kits, int total_kits);
 
 #endif
