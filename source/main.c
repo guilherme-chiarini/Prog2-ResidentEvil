@@ -1,4 +1,3 @@
-
 #include <stdio.h>
 #include <stdbool.h>
 
@@ -8,12 +7,10 @@
 #include "menu.h"
 #include "save.h"
 
-#define ARQUIVO_SAVE "save.bin"
-
-#define quantidadeMapas 2
+#define ARQUIVO_SAVE "saves/save.bin"
+#define QUANTIDADE_MAPAS 2
 
 int main(void) {
-
     JOGO jogo = {0};
 
     const char *mapas[] = {
@@ -21,159 +18,117 @@ int main(void) {
         "mapas/mapa2.txt",
     };
 
-    bool pausado = false;
+    ESTADO_TELA telaAtual = TELA_MENU_INICIAL;
     bool temSaveDisponivel = existeSave(ARQUIVO_SAVE);
-    bool jogoCarregado = false;
     bool jogoSalvoFeedback = false;
+    bool campanhaVencida = false;
+    int pontuacaoFinal = 0;
+    const char *motivoDerrota = "Voce nao sobreviveu a missao.";
 
     inicializarJanela();
 
-    while (!WindowShouldClose()) {
+    while (!WindowShouldClose() && telaAtual != TELA_SAIR) {
 
-        bool escPressionado = IsKeyPressed(KEY_ESCAPE);
-
-        // Alternar pausa
-        if (jogoCarregado && escPressionado) {
-            pausado = !pausado;
-        }
-
-        // MENU INICIAL
-        if (!jogoCarregado) {
-
-            ACAO_MENU acao = atualizarDesenharMenuInicial(
-                temSaveDisponivel
-            );
+        if (telaAtual == TELA_MENU_INICIAL) {
+            ACAO_MENU acao = atualizarDesenharMenuInicial(temSaveDisponivel);
 
             switch (acao) {
-
                 case ACAO_NOVO_JOGO:
-
                     if (inicializarJogo(&jogo, mapas[0])) {
                         jogo.fase = 1;
-                        jogoCarregado = true;
-                        pausado = false;
+                        telaAtual = TELA_JOGANDO;
                     }
-
                     break;
 
                 case ACAO_CARREGAR_JOGO:
-
                     if (carregarJogo(&jogo, ARQUIVO_SAVE)) {
-
-                        // Validar fase recuperada
-                        if (jogo.fase >= 1 &&
-                            jogo.fase <= quantidadeMapas) {
-
-                            jogoCarregado = true;
-                            pausado = false;
-
+                        if (jogo.fase >= 1 && jogo.fase <= QUANTIDADE_MAPAS) {
+                            telaAtual = TELA_JOGANDO;
                         } else {
                             liberarJogo(&jogo);
                         }
                     }
+                    break;
 
+                case ACAO_SAIR:
+                    telaAtual = TELA_SAIR;
                     break;
 
                 default:
                     break;
             }
         }
-
-        // PARTIDA EM ANDAMENTO
-        else if (!pausado) {
-
+        else if (telaAtual == TELA_JOGANDO) {
             float delta = GetFrameTime();
 
             atualizarJogo(&jogo, delta, true);
-
             desenharJogo(&jogo);
 
-            // FIM DA FASE
-            if (jogo.partidaEncerrada) {
-
-                int proximaFase = jogo.fase;
+            if (IsKeyPressed(KEY_ESCAPE)) {
+                jogoSalvoFeedback = false;
+                telaAtual = TELA_PAUSA;
+            }
+            else if (jogo.partidaEncerrada) {
+                pontuacaoFinal = jogo.jogador.pontuacao;
 
                 if (jogo.vitoria) {
-                    proximaFase++;
-                } else {
-                    proximaFase--;
-                }
+                    int proximaFase = jogo.fase + 1;
+                    liberarJogo(&jogo);
 
-                liberarJogo(&jogo);
-
-                // Verificar se existe próxima fase
-                if (proximaFase >= 1 &&
-                    proximaFase <= quantidadeMapas) {
-
-                    if (inicializarJogo(
-                        &jogo,
-                        mapas[proximaFase - 1]
-                    )) {
+                    if (proximaFase <= QUANTIDADE_MAPAS && inicializarJogo(&jogo, mapas[proximaFase - 1])) {
                         jogo.fase = proximaFase;
-                        jogoCarregado = true;
                     } else {
-                        jogoCarregado = false;
+                        // Venceu todas as fases!
+                        campanhaVencida = true;
+                        remove(ARQUIVO_SAVE);
+                        temSaveDisponivel = false;
+                        telaAtual = TELA_VITORIA;
                     }
-
                 } else {
-
-                    // Campanha concluída ou perdida
-                    jogoCarregado = false;
-                    pausado = false;
-                    temSaveDisponivel = false;
-
-                    jogo.fase = 1;
-
+                    // Derrota (vidas zeradas)
+                    motivoDerrota = (jogo.jogador.vida <= 0) ? "Suas vidas acabaram!" : "Tempo esgotado!";
+                    liberarJogo(&jogo);
+                    campanhaVencida = false;
                     remove(ARQUIVO_SAVE);
-
-                    printf("Campanha encerrada!\n");
+                    temSaveDisponivel = false;
+                    telaAtual = TELA_DERROTA;
                 }
             }
         }
+        else if (telaAtual == TELA_PAUSA) {
+            // Atualiza apenas eventos temporais sem descontar cronometro (simulacaoAtiva = false)
+            atualizarJogo(&jogo, GetFrameTime(), false);
 
-        // MENU DE PAUSA
-        else {
+            ACAO_MENU acao = atualizarDesenharMenuPausa(jogoSalvoFeedback);
 
-            ACAO_MENU acao = atualizarDesenharMenuPausa(
-                jogoSalvoFeedback
-            );
+            if (IsKeyPressed(KEY_ESCAPE) || acao == ACAO_CONTINUAR) {
+                jogoSalvoFeedback = false;
+                telaAtual = TELA_JOGANDO;
+            } else if (acao == ACAO_SALVAR_JOGO) {
+                if (salvarJogo(&jogo, ARQUIVO_SAVE)) {
+                    jogoSalvoFeedback = true;
+                    temSaveDisponivel = true;
+                }
+            } else if (acao == ACAO_VOLTAR_MENU) {
+                liberarJogo(&jogo);
+                jogoSalvoFeedback = false;
+                temSaveDisponivel = existeSave(ARQUIVO_SAVE);
+                telaAtual = TELA_MENU_INICIAL;
+            }
+        }
+        else if (telaAtual == TELA_VITORIA || telaAtual == TELA_DERROTA) {
+            ACAO_MENU acao = atualizarDesenharTelaFim(campanhaVencida, pontuacaoFinal, motivoDerrota);
 
-            jogoSalvoFeedback = false;
-
-            switch (acao) {
-
-                case ACAO_CONTINUAR:
-                    pausado = false;
-                    break;
-
-                case ACAO_SALVAR_JOGO:
-
-                    if (salvarJogo(&jogo, ARQUIVO_SAVE)) {
-                        jogoSalvoFeedback = true;
-                        temSaveDisponivel = true;
-                    }
-
-                    break;
-
-                case ACAO_VOLTAR_MENU:
-
-                    liberarJogo(&jogo);
-
-                    jogoCarregado = false;
-                    pausado = false;
-
-                    temSaveDisponivel = existeSave(ARQUIVO_SAVE);
-
-                    break;
-
-                default:
-                    break;
+            if (acao == ACAO_VOLTAR_MENU) {
+                temSaveDisponivel = existeSave(ARQUIVO_SAVE);
+                telaAtual = TELA_MENU_INICIAL;
+            } else if (acao == ACAO_SAIR) {
+                telaAtual = TELA_SAIR;
             }
         }
     }
 
     liberarJogo(&jogo);
-
     encerrarJanela();
 
     return 0;
