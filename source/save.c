@@ -1,7 +1,6 @@
+#include "save.h"
 #include <stdio.h>
 #include <stdlib.h>
-
-#include "save.h"
 
 bool existeSave(const char *caminhoArquivo) {
     FILE *arq = fopen(caminhoArquivo, "rb");
@@ -67,7 +66,7 @@ bool carregarJogo(JOGO *jogo, const char *caminhoArquivo) {
     if (arq == NULL) return false;
 
     // 1. Dados gerais da partida e do jogador
-    if (fread(&jogo->fase, sizeof(int), 1, arq) != 1) {fclose(arq); return false;}
+    if (fread(&jogo->fase, sizeof(int), 1, arq) != 1) { fclose(arq); return false; }
     fread(&jogo->tempoRestante, sizeof(float), 1, arq);
     fread(&jogo->jogador, sizeof(JOGADOR), 1, arq);
 
@@ -117,7 +116,6 @@ bool carregarJogo(JOGO *jogo, const char *caminhoArquivo) {
     } else {
         jogo->portoes = NULL;
     }
-
     fclose(arq);
     return true;
 }
