@@ -1,3 +1,4 @@
+
 #include <stdio.h>
 #include <stdbool.h>
 
@@ -5,103 +6,174 @@
 #include "jogo.h"
 #include "interface.h"
 #include "menu.h"
+#include "save.h"
 
-int main() {
+#define ARQUIVO_SAVE "save.bin"
+
+#define quantidadeMapas 2
+
+int main(void) {
 
     JOGO jogo = {0};
 
+    const char *mapas[] = {
+        "mapas/mapa1.txt",
+        "mapas/mapa2.txt",
+    };
+
     bool pausado = false;
-    bool temSaveDisponivel = false;
+    bool temSaveDisponivel = existeSave(ARQUIVO_SAVE);
     bool jogoCarregado = false;
     bool jogoSalvoFeedback = false;
 
     inicializarJanela();
 
-while (!WindowShouldClose()) {
+    while (!WindowShouldClose()) {
 
-    // Detecta ESC uma única vez por frame.
-    bool escPressionado = IsKeyPressed(KEY_ESCAPE);
+        bool escPressionado = IsKeyPressed(KEY_ESCAPE);
 
-    // Alterna o estado de pausa.
-    if (jogoCarregado && escPressionado) {
-        pausado = !pausado;
-    }
+        // Alternar pausa
+        if (jogoCarregado && escPressionado) {
+            pausado = !pausado;
+        }
 
-    // MENU INICIAL
-    if (!jogoCarregado) {
+        // MENU INICIAL
+        if (!jogoCarregado) {
 
-        ACAO_MENU acao =
-            atualizarDesenharMenuInicial(temSaveDisponivel);
+            ACAO_MENU acao = atualizarDesenharMenuInicial(
+                temSaveDisponivel
+            );
 
-        switch (acao) {
+            switch (acao) {
 
-            case ACAO_NOVO_JOGO:
+                case ACAO_NOVO_JOGO:
 
-                if (carregarMapa("mapas/mapa2.txt", &jogo)) {
-                    jogoCarregado = true;
-                    pausado = false;
-                    printf("Novo jogo iniciado!\n");
+                    if (inicializarJogo(&jogo, mapas[0])) {
+                        jogo.fase = 1;
+                        jogoCarregado = true;
+                        pausado = false;
+                    }
+
+                    break;
+
+                case ACAO_CARREGAR_JOGO:
+
+                    if (carregarJogo(&jogo, ARQUIVO_SAVE)) {
+
+                        // Validar fase recuperada
+                        if (jogo.fase >= 1 &&
+                            jogo.fase <= quantidadeMapas) {
+
+                            jogoCarregado = true;
+                            pausado = false;
+
+                        } else {
+                            liberarJogo(&jogo);
+                        }
+                    }
+
+                    break;
+
+                default:
+                    break;
+            }
+        }
+
+        // PARTIDA EM ANDAMENTO
+        else if (!pausado) {
+
+            float delta = GetFrameTime();
+
+            atualizarJogo(&jogo, delta, true);
+
+            desenharJogo(&jogo);
+
+            // FIM DA FASE
+            if (jogo.partidaEncerrada) {
+
+                int proximaFase = jogo.fase;
+
+                if (jogo.vitoria) {
+                    proximaFase++;
                 } else {
-                    printf("Erro ao carregar mapa!\n");
+                    proximaFase--;
                 }
 
-                break;
+                liberarJogo(&jogo);
 
-            case ACAO_CARREGAR_JOGO:
+                // Verificar se existe próxima fase
+                if (proximaFase >= 1 &&
+                    proximaFase <= quantidadeMapas) {
 
-                printf("Carregamento ainda nao implementado.\n");
-                break;
+                    if (inicializarJogo(
+                        &jogo,
+                        mapas[proximaFase - 1]
+                    )) {
+                        jogo.fase = proximaFase;
+                        jogoCarregado = true;
+                    } else {
+                        jogoCarregado = false;
+                    }
 
-            case ACAO_SAIR:
+                } else {
 
-                liberarDadosMapa(&jogo);
-                encerrarJanela();
-                return 0;
+                    // Campanha concluída ou perdida
+                    jogoCarregado = false;
+                    pausado = false;
+                    temSaveDisponivel = false;
 
-            default:
-                break;
+                    jogo.fase = 1;
+
+                    remove(ARQUIVO_SAVE);
+
+                    printf("Campanha encerrada!\n");
+                }
+            }
+        }
+
+        // MENU DE PAUSA
+        else {
+
+            ACAO_MENU acao = atualizarDesenharMenuPausa(
+                jogoSalvoFeedback
+            );
+
+            jogoSalvoFeedback = false;
+
+            switch (acao) {
+
+                case ACAO_CONTINUAR:
+                    pausado = false;
+                    break;
+
+                case ACAO_SALVAR_JOGO:
+
+                    if (salvarJogo(&jogo, ARQUIVO_SAVE)) {
+                        jogoSalvoFeedback = true;
+                        temSaveDisponivel = true;
+                    }
+
+                    break;
+
+                case ACAO_VOLTAR_MENU:
+
+                    liberarJogo(&jogo);
+
+                    jogoCarregado = false;
+                    pausado = false;
+
+                    temSaveDisponivel = existeSave(ARQUIVO_SAVE);
+
+                    break;
+
+                default:
+                    break;
+            }
         }
     }
 
-    // JOGO
-    else if (!pausado) {
-        desenharJogo(&jogo);
-    }
+    liberarJogo(&jogo);
 
-    // MENU DE PAUSA
-    else {
-
-        ACAO_MENU acao = atualizarDesenharMenuPausa(jogoSalvoFeedback);
-        jogoSalvoFeedback = false;
-
-        switch (acao) {
-
-            case ACAO_CONTINUAR:
-                pausado = false;
-                printf("Jogo retomado!\n");
-                break;
-
-            case ACAO_SALVAR_JOGO:
-                printf("Salvamento ainda nao implementado.\n");
-                break;
-
-            case ACAO_VOLTAR_MENU:
-                liberarDadosMapa(&jogo);
-                jogo = (JOGO){0};
-
-                jogoCarregado = false;
-                pausado = false;
-
-                printf("Voltando ao menu inicial!\n");
-                break;
-
-            default:
-                break;
-        }
-    }
-}
-    
-    liberarDadosMapa(&jogo);
     encerrarJanela();
 
     return 0;
