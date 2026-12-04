@@ -1,3 +1,4 @@
+
 #include "logica.h"
 
 bool mesmaPosicao(POSICAO a, POSICAO b) {
@@ -7,7 +8,6 @@ bool mesmaPosicao(POSICAO a, POSICAO b) {
 
 bool detectarContato(JOGO *jogo) {
     for (int i = 0; i < jogo->quantidadeZumbis; i++) {
-
         ZUMBI *zumbi = &jogo->zumbis[i];
 
         if (mesmaPosicao(jogo->jogador.posicao, zumbi->posicao))
@@ -26,7 +26,6 @@ bool registrarColisao(JOGADOR *jogador) {
         return false;
 
     jogador->vida--;
-
     jogador->pontuacao -= 50;
 
     if (jogador->pontuacao < 0)
@@ -38,6 +37,8 @@ bool registrarColisao(JOGADOR *jogador) {
 bool resolverColisao(JOGO *jogo) {
     if (!detectarContato(jogo))
         return false;
+
+    registrarColisao(&jogo->jogador);
 
     jogo->jogador.posicao = jogo->mapa.posicaoInicial;
     jogo->jogador.posicaoAnterior = jogo->mapa.posicaoInicial;
