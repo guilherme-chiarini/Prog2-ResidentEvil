@@ -13,8 +13,8 @@ bool detectarContato(JOGO *jogo) {
         if (mesmaPosicao(jogo->jogador.posicao, zumbi->posicao))
             return true;
 
-        if (mesmaPosicao(jogo->jogador.posicao_anterior, zumbi->posicao) &&
-            mesmaPosicao(jogo->jogador.posicao, zumbi->posicao_anterior))
+        if (mesmaPosicao(jogo->jogador.posicaoAnterior, zumbi->posicao) &&
+            mesmaPosicao(jogo->jogador.posicao, zumbi->posicaoAnterior))
             return true;
     }
 
@@ -38,8 +38,8 @@ bool resolverColisao(JOGO *jogo) {
     if (!detectarContato(jogo))
         return false;
 
-    jogo->jogador.posicao = jogo->jogador.posicao_inicial;
-    jogo->jogador.posicao_anterior = jogo->jogador.posicao_inicial;
+    jogo->jogador.posicao = jogo->mapa.posicaoInicial;
+    jogo->jogador.posicaoAnterior = jogo->mapa.posicaoInicial;
 
     return true;
 }
