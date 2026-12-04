@@ -8,14 +8,15 @@
 #include <stdbool.h>
 
 #define ARQUIVO_SAVE "saves/save.dat"
-#define QUANTIDADE_MAPAS 2
+#define QUANTIDADE_MAPAS 3
 
 int main(void) {
     JOGO jogo = {0};
 
     const char *mapas[] = {
-        "mapas/mapa1.txt",
-        "mapas/mapa2.txt",
+        "mapas/mapa3.txt",
+        "mapas/mapa4.txt", 
+        "mapas/mapa5.txt",
     };
 
     ESTADO_TELA telaAtual = TELA_MENU_INICIAL;
