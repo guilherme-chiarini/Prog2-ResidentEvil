@@ -38,6 +38,8 @@ bool resolverColisao(JOGO *jogo) {
     if (!detectarContato(jogo))
         return false;
 
+    registrarColisao(&jogo->jogador);
+
     jogo->jogador.posicao = jogo->mapa.posicaoInicial;
     jogo->jogador.posicaoAnterior = jogo->mapa.posicaoInicial;
 
