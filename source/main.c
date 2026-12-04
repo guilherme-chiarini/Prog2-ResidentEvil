@@ -7,7 +7,7 @@
 #include <stdio.h>
 #include <stdbool.h>
 
-#define ARQUIVO_SAVE "saves/save.bin"
+#define ARQUIVO_SAVE "saves/save.dat"
 #define QUANTIDADE_MAPAS 2
 
 int main(void) {
