@@ -247,7 +247,7 @@ static bool processarLinha(JOGO *jogo, const char *linha,
                 if (!adicionarPortao(jogo, portao))
                     return false;
 
-                jogo->mapa.terreno[indiceTerreno][coluna] = ' ';
+                jogo->mapa.terreno[indiceTerreno][coluna] = 'D';
                 break;
             }
 
