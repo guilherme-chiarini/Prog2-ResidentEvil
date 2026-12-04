@@ -1,11 +1,11 @@
-#include <stdio.h>
-#include <stdbool.h>
-
 #include "raylib.h"
 #include "jogo.h"
 #include "interface.h"
 #include "menu.h"
 #include "save.h"
+
+#include <stdio.h>
+#include <stdbool.h>
 
 #define ARQUIVO_SAVE "saves/save.bin"
 #define QUANTIDADE_MAPAS 2

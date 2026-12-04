@@ -1,8 +1,8 @@
-#include <stdio.h>
-
 #include "menu.h"
 #include "interface.h"
 #include "raylib.h"
+
+#include <stdio.h>
 
 static bool desenharBotao(Rectangle ret, const char *texto, bool habilitado) {
     Vector2 mouse = GetMousePosition();
