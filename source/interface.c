@@ -129,9 +129,11 @@ void inicializarJanela(void) {
     SetTargetFPS(60);
     // Desativa o fechamento automatico pelo ESC para podermos abrir o menu de pausa
     SetExitKey(KEY_NULL);
+    inicializarSons();
 }
 
 void encerrarJanela(void) {
+    encerrarSons();
     CloseWindow();
 }
 
@@ -180,6 +182,7 @@ static void desenharHUD(const JOGO *jogo) {
 }
 
 void desenharJogo(const JOGO *jogo) {
+    verificarEventosSonoros(jogo);
     BeginDrawing();
     ClearBackground((Color){15, 15, 18, 255});
 
