@@ -2,6 +2,127 @@
 #include "raylib.h"
 #include <math.h>
 #include <stdio.h>
+// para ter som 
+#include <stdbool.h>
+#include <stdlib.h>
+
+#ifndef PI
+#define PI 3.14159265358979323846f
+#endif
+
+static Sound somColeta;
+static Sound somEntrega;
+static Sound somSaidaAberta;
+static Sound somDano;
+static bool audioInicializado = false;
+
+static Sound gerarSomNotas(const float *frequencias, int qtdNotas, float duracaoNota, float volume, bool ondaQuadrada) {
+    int sampleRate = 44100;
+    int amostrasPorNota = (int)(sampleRate * duracaoNota);
+    int totalAmostras = amostrasPorNota * qtdNotas;
+
+    short *dados = (short *)malloc(totalAmostras * sizeof(short));
+    if (dados == NULL) return (Sound){0};
+
+    int idx = 0;
+    for (int n = 0; n < qtdNotas; n++) {
+        float freq = frequencias[n];
+        for (int i = 0; i < amostrasPorNota; i++) {
+            float t = (float)i / (float)sampleRate;
+            float envelope = 1.0f - ((float)i / (float)amostrasPorNota);
+            float sinal = sinf(2.0f * PI * freq * t);
+            if (ondaQuadrada) sinal = (sinal >= 0.0f) ? 1.0f : -1.0f;
+            dados[idx++] = (short)(sinal * envelope * volume * 32767.0f);
+        }
+    }
+
+    Wave wave = {
+        .frameCount = (unsigned int)totalAmostras,
+        .sampleRate = (unsigned int)sampleRate,
+        .sampleSize = 16,
+        .channels = 1,
+        .data = dados
+    };
+
+    Sound som = LoadSoundFromWave(wave);
+    UnloadWave(wave);
+    return som;
+}
+
+static void inicializarSons(void) {
+    InitAudioDevice();
+    if (!IsAudioDeviceReady()) return;
+
+    const float notasColeta[]  = { 587.33f, 880.00f };
+    const float notasEntrega[] = { 523.25f, 659.25f, 783.99f };
+    const float notasSaida[]   = { 523.25f, 659.25f, 783.99f, 1046.50f };
+    const float notasDano[]    = { 220.00f, 146.83f, 110.00f };
+
+    somColeta      = gerarSomNotas(notasColeta, 2, 0.06f, 0.25f, false);
+    somEntrega     = gerarSomNotas(notasEntrega, 3, 0.08f, 0.30f, false);
+    somSaidaAberta = gerarSomNotas(notasSaida, 4, 0.10f, 0.35f, false);
+    somDano        = gerarSomNotas(notasDano, 3, 0.11f, 0.30f, true);
+    audioInicializado = true;
+}
+
+static void encerrarSons(void) {
+    if (!audioInicializado) return;
+    UnloadSound(somColeta);
+    UnloadSound(somEntrega);
+    UnloadSound(somSaidaAberta);
+    UnloadSound(somDano);
+    CloseAudioDevice();
+    audioInicializado = false;
+}
+
+static void verificarEventosSonoros(const JOGO *jogo) {
+    if (!audioInicializado || jogo == NULL) return;
+
+    static int faseAnterior = -1;
+    static int vidaAnterior = -1;
+    static int pontuacaoAnterior = -1;
+    static int cargaAnterior = -1;
+    static bool saidaEstavaLiberada = false;
+
+    int cargaAtual = jogo->jogador.pilha.topo + 1;
+
+    bool todosEntregues = (jogo->quantidadeKits > 0);
+    for (int i = 0; i < jogo->quantidadeKits; i++) {
+        if (jogo->kits[i].estadoKit != KIT_ENTREGUE) {
+            todosEntregues = false;
+            break;
+        }
+    }
+
+    if (jogo->fase != faseAnterior || vidaAnterior == -1) {
+        faseAnterior = jogo->fase;
+        vidaAnterior = jogo->jogador.vida;
+        pontuacaoAnterior = jogo->jogador.pontuacao;
+        cargaAnterior = cargaAtual;
+        saidaEstavaLiberada = todosEntregues;
+        return;
+    }
+
+    if (jogo->jogador.vida < vidaAnterior) {
+        PlaySound(somDano);
+    } else if (todosEntregues && !saidaEstavaLiberada) {
+        PlaySound(somSaidaAberta);
+    } else if (jogo->jogador.pontuacao > pontuacaoAnterior) {
+        PlaySound(somEntrega);
+    } else if (cargaAtual > cargaAnterior && jogo->jogador.vida == vidaAnterior) {
+        PlaySound(somColeta);
+    }
+
+    vidaAnterior = jogo->jogador.vida;
+    pontuacaoAnterior = jogo->jogador.pontuacao;
+    cargaAnterior = cargaAtual;
+    saidaEstavaLiberada = todosEntregues;
+}
+
+
+
+
+
 
 void inicializarJanela(void) {
     InitWindow(LARGURA_TELA, ALTURA_TELA, "Prog2 - Resident Evil");
