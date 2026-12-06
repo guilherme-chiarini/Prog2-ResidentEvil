@@ -5,8 +5,8 @@
 #include "jogo.h"
 #include "raylib.h"
 
-#define LARGURA_TELA 1024
-#define ALTURA_TELA 768
+#define LARGURA_TELA 1600
+#define ALTURA_TELA 880
 #define ALTURA_HUD 80
 
 typedef struct {
