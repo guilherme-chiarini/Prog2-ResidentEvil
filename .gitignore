@@ -1,1 +1,10 @@
-saves/save.dat
+# Arquivos de save
+/saves/save.dat
+
+# Executáveis e bibliotecas
+*.exe
+*.dll
+
+# Mapas temporários
+/mapas/blueprint*
+/mapas/teste*
