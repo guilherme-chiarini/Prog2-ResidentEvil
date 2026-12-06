@@ -15,9 +15,9 @@ int main(void) {
     TEXTURAS texturas = {0};
 
     const char *mapas[] = {
+        "mapas/mapa1.txt",
+        "mapas/mapa2.txt", 
         "mapas/mapa3.txt",
-        "mapas/mapa4.txt", 
-        "mapas/mapa5.txt",
     };
 
     ESTADO_TELA telaAtual = TELA_MENU_INICIAL;
