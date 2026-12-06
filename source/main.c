@@ -1,4 +1,4 @@
-#include "raylib.h"
+    #include "raylib.h"
 #include "jogo.h"
 #include "interface.h"
 #include "menu.h"
@@ -12,6 +12,7 @@
 
 int main(void) {
     JOGO jogo = {0};
+    TEXTURAS texturas = {0};
 
     const char *mapas[] = {
         "mapas/mapa3.txt",
@@ -23,10 +24,15 @@ int main(void) {
     bool temSaveDisponivel = existeSave(ARQUIVO_SAVE);
     bool jogoSalvoFeedback = false;
     bool campanhaVencida = false;
+
+    PERSONAGEM personagemSelecionado = PROFESSOR_MARCOS;
+
     int pontuacaoFinal = 0;
     const char *motivoDerrota = "Voce nao sobreviveu a missao.";
 
     inicializarJanela();
+    
+    carregarTexturas(&texturas);
 
     while (!WindowShouldClose() && telaAtual != TELA_SAIR) {
 
@@ -35,10 +41,8 @@ int main(void) {
 
             switch (acao) {
                 case ACAO_NOVO_JOGO:
-                    if (inicializarJogo(&jogo, mapas[0])) {
-                        jogo.fase = 1;
-                        telaAtual = TELA_JOGANDO;
-                    }
+                    personagemSelecionado = PROFESSOR_MARCOS;
+                    telaAtual = TELA_SELECAO_PERSONAGEM;
                     break;
 
                 case ACAO_CARREGAR_JOGO:
@@ -59,11 +63,36 @@ int main(void) {
                     break;
             }
         }
+
+        else if (telaAtual == TELA_SELECAO_PERSONAGEM) {
+            ACAO_MENU acao = atualizarDesenharSelecaoPersonagem(
+                &texturas,
+                &personagemSelecionado
+            );
+
+            if (acao == ACAO_CONFIRMAR_PERSONAGEM) {
+                
+                // Inicializar nova partida
+                if (inicializarJogo(&jogo, mapas[0])) {
+                    jogo.fase = 1;
+
+                    jogo.jogador.personagem = personagemSelecionado;
+
+                    telaAtual = TELA_JOGANDO;
+                }
+            }
+
+            else if (acao == ACAO_VOLTAR_MENU) {
+                telaAtual = TELA_MENU_INICIAL;
+            }
+        }
+
         else if (telaAtual == TELA_JOGANDO) {
             float delta = GetFrameTime();
 
             atualizarJogo(&jogo, delta, true);
-            desenharJogo(&jogo);
+
+            desenharJogo(&jogo, &texturas);
 
             if (IsKeyPressed(KEY_ESCAPE)) {
                 jogoSalvoFeedback = false;
@@ -74,10 +103,14 @@ int main(void) {
 
                 if (jogo.vitoria) {
                     int proximaFase = jogo.fase + 1;
+                    PERSONAGEM personagemAtual = jogo.jogador.personagem;
+
                     liberarJogo(&jogo);
 
                     if (proximaFase <= QUANTIDADE_MAPAS && inicializarJogo(&jogo, mapas[proximaFase - 1])) {
                         jogo.fase = proximaFase;
+                        jogo.jogador.personagem = personagemAtual;
+
                     } else {
                         // Venceu todas as fases!
                         campanhaVencida = true;
@@ -130,6 +163,8 @@ int main(void) {
     }
 
     liberarJogo(&jogo);
+    liberarTexturas(&texturas);
+
     encerrarJanela();
 
     return 0;

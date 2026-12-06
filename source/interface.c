@@ -1,5 +1,6 @@
 #include "interface.h"
 #include "raylib.h"
+
 #include <math.h>
 #include <stdio.h>
 // para ter som 
@@ -120,10 +121,6 @@ static void verificarEventosSonoros(const JOGO *jogo) {
 }
 
 
-
-
-
-
 void inicializarJanela(void) {
     InitWindow(LARGURA_TELA, ALTURA_TELA, "Prog2 - Resident Evil");
     SetTargetFPS(60);
@@ -135,6 +132,32 @@ void inicializarJanela(void) {
 void encerrarJanela(void) {
     encerrarSons();
     CloseWindow();
+}
+
+void carregarTexturas(TEXTURAS *texturas) {
+    texturas->jogadorMarcos = LoadTexture("assets/personagens/professor_marcos.png");
+    texturas->jogadorAndre = LoadTexture("assets/personagens/monitor_andre.png");
+    texturas->jogadorFernando = LoadTexture("assets/personagens/monitor_fernando.png");
+    texturas->jogadorMaria = LoadTexture("assets/personagens/monitor_maria.png");
+
+    texturas->zumbi = LoadTexture("assets/personagens/zumbi.png");
+
+    texturas->kit_a = LoadTexture("assets/kits/kit_a.png");
+    texturas->kit_b = LoadTexture("assets/kits/kit_b.png");
+    texturas->kit_c = LoadTexture("assets/kits/kit_c.png");
+}
+
+void liberarTexturas(TEXTURAS *texturas) {
+    UnloadTexture(texturas->jogadorMarcos);
+    UnloadTexture(texturas->jogadorAndre);
+    UnloadTexture(texturas->jogadorFernando);
+    UnloadTexture(texturas->jogadorMaria);
+
+    UnloadTexture(texturas->zumbi);
+
+    UnloadTexture(texturas->kit_a);
+    UnloadTexture(texturas->kit_b);
+    UnloadTexture(texturas->kit_c);
 }
 
 static void desenharHUD(const JOGO *jogo) {
@@ -181,7 +204,31 @@ static void desenharHUD(const JOGO *jogo) {
     DrawText("[ESC] Pausa", LARGURA_TELA - 150, 30, 20, GRAY);
 }
 
-void desenharJogo(const JOGO *jogo) {
+void desenharSprite(Texture2D textura, int x, int y,
+                    int largura, int altura) {
+
+    Rectangle origem = {
+        0, 0,
+        textura.width,
+        textura.height
+    };
+
+    Rectangle destino = {
+        x, y,
+        largura, altura
+    };
+
+    DrawTexturePro(
+        textura,
+        origem,
+        destino,
+        (Vector2){0, 0},
+        0,
+        WHITE
+    );
+}
+
+void desenharJogo(const JOGO *jogo, const TEXTURAS *texturas) {
     verificarEventosSonoros(jogo);
     BeginDrawing();
     ClearBackground((Color){15, 15, 18, 255});
@@ -253,31 +300,63 @@ void desenharJogo(const JOGO *jogo) {
     // 4. Kits no mapa
     for (int i = 0; i < jogo->quantidadeKits; i++) {
         if (jogo->kits[i].estadoKit == KIT_NO_MAPA) {
-            int cx = offsetX + jogo->kits[i].posicao.coluna * tamCelula + tamCelula / 2;
-            int cy = offsetY + jogo->kits[i].posicao.linha * tamCelula + tamCelula / 2;
+            int x = offsetX + jogo->kits[i].posicao.coluna * tamCelula;
+            int y = offsetY + jogo->kits[i].posicao.linha * tamCelula;
+
             Color cor = WHITE;
 
-            if (jogo->kits[i].tipo == KIT_TIPO_A) cor = GREEN;
-            else if (jogo->kits[i].tipo == KIT_TIPO_B) cor = SKYBLUE;
-            else if (jogo->kits[i].tipo == KIT_TIPO_C) cor = ORANGE;
 
-            DrawCircle(cx, cy, tamCelula * 0.28f, cor);
+            if (jogo->kits[i].tipo == KIT_TIPO_A) desenharSprite(texturas->kit_a, x, y, tamCelula, tamCelula);
+            else if (jogo->kits[i].tipo == KIT_TIPO_B) desenharSprite(texturas->kit_b, x, y, tamCelula, tamCelula);
+            else if (jogo->kits[i].tipo == KIT_TIPO_C) desenharSprite(texturas->kit_c, x, y, tamCelula, tamCelula);
+
+            // if (jogo->kits[i].tipo == KIT_TIPO_A) cor = GREEN;
+            // else if (jogo->kits[i].tipo == KIT_TIPO_B) cor = SKYBLUE;
+            // else if (jogo->kits[i].tipo == KIT_TIPO_C) cor = ORANGE;
+
+            // DrawCircle(cx, cy, tamCelula * 0.28f, cor);
         }
     }
 
     // 5. Zumbis
     for (int i = 0; i < jogo->quantidadeZumbis; i++) {
-        int cx = offsetX + jogo->zumbis[i].posicao.coluna * tamCelula + tamCelula / 2;
-        int cy = offsetY + jogo->zumbis[i].posicao.linha * tamCelula + tamCelula / 2;
-        DrawCircle(cx, cy, tamCelula * 0.36f, LIME);
-        DrawCircleLines(cx, cy, tamCelula * 0.36f, DARKGREEN);
+        int x = offsetX + jogo->zumbis[i].posicao.coluna * tamCelula;
+        int y = offsetY + jogo->zumbis[i].posicao.linha * tamCelula;
+
+        
+        desenharSprite(texturas->zumbi, x, y, tamCelula, tamCelula);
+        
+        // DrawCircle(cx, cy, tamCelula * 0.36f, LIME);
+        // DrawCircleLines(cx, cy, tamCelula * 0.36f, DARKGREEN);
     }
 
     // 6. Jogador (Entregador)
-    int jx = offsetX + jogo->jogador.posicao.coluna * tamCelula + tamCelula / 2;
-    int jy = offsetY + jogo->jogador.posicao.linha * tamCelula + tamCelula / 2;
-    DrawCircle(jx, jy, tamCelula * 0.38f, YELLOW);
-    DrawCircleLines(jx, jy, tamCelula * 0.38f, GOLD);
+    int x = offsetX + jogo->jogador.posicao.coluna * tamCelula;
+    int y = offsetY + jogo->jogador.posicao.linha * tamCelula;
+
+    switch (jogo->jogador.personagem){
+
+        case PROFESSOR_MARCOS: {
+            desenharSprite(texturas->jogadorMarcos, x, y, tamCelula, tamCelula);
+            break;
+        }
+        case MONITOR_ANDRE: {
+            desenharSprite(texturas->jogadorAndre, x, y, tamCelula, tamCelula);
+            break;
+        }
+        case MONITOR_FERNANDO: {
+            desenharSprite(texturas->jogadorFernando, x, y, tamCelula, tamCelula);
+            break;
+        }
+        case MONITOR_MARIA: {
+            desenharSprite(texturas->jogadorMaria, x, y, tamCelula, tamCelula);
+            break;
+        }
+    }
+
+    
+    // DrawCircle(jx, jy, tamCelula * 0.38f, YELLOW);
+    // DrawCircleLines(jx, jy, tamCelula * 0.38f, GOLD);
 
     EndDrawing();
 }

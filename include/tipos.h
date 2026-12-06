@@ -18,4 +18,11 @@ typedef enum{
     DIREITA
 } DIRECAO;
 
+typedef enum {
+    PROFESSOR_MARCOS,
+    MONITOR_ANDRE,
+    MONITOR_FERNANDO,
+    MONITOR_MARIA
+} PERSONAGEM;
+
 #endif

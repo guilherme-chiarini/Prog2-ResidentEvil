@@ -22,6 +22,8 @@ typedef struct {
     POSICAO posicaoInicial;
     POSICAO posicaoAnterior;
 
+    PERSONAGEM personagem;
+
     int vida;
     int pontuacao;
     int pontuacao_entrada;

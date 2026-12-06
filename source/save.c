@@ -30,6 +30,7 @@ bool salvarJogo(const JOGO *jogo, const char *caminhoArquivo) {
     ok &= (fwrite(&jogo->partidaEncerrada, sizeof(bool), 1, arq) == 1);
     ok &= (fwrite(&jogo->vitoria, sizeof(bool), 1, arq) == 1);
     ok &= (fwrite(&jogo->jogador, sizeof(JOGADOR), 1, arq) == 1);
+    ok &= (fwrite(&jogo->jogador.personagem, sizeof(PERSONAGEM), 1, arq) == 1);
 
     // 2. Dimensoes, posicao inicial e matriz dinamica do mapa
     ok &= (fwrite(&jogo->mapa.linhas, sizeof(int), 1, arq) == 1);
@@ -86,6 +87,7 @@ bool carregarJogo(JOGO *jogo, const char *caminhoArquivo) {
     ok &= (fread(&jogo->partidaEncerrada, sizeof(bool), 1, arq) == 1);
     ok &= (fread(&jogo->vitoria, sizeof(bool), 1, arq) == 1);
     ok &= (fread(&jogo->jogador, sizeof(JOGADOR), 1, arq) == 1);
+    ok &= (fread(&jogo->jogador.personagem, sizeof(PERSONAGEM), 1, arq) == 1);
 
     // 2. Mapa
     ok &= (fread(&jogo->mapa.linhas, sizeof(int), 1, arq) == 1);

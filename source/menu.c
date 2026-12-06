@@ -22,6 +22,117 @@ static bool desenharBotao(Rectangle ret, const char *texto, bool habilitado) {
     return hover && IsMouseButtonPressed(MOUSE_LEFT_BUTTON);
 }
 
+ACAO_MENU atualizarDesenharSelecaoPersonagem(
+    const TEXTURAS *texturas,
+    PERSONAGEM *personagemSelecionado
+) {
+    const char *nomes[] = {
+        "MARCOS",
+        "ANDRE",
+        "FERNANDO",
+        "MARIA"
+    };
+
+    Texture2D sprites[] = {
+        texturas->jogadorMarcos,
+        texturas->jogadorAndre,
+        texturas->jogadorFernando,
+        texturas->jogadorMaria
+    };
+
+    if (IsKeyPressed(KEY_D) || IsKeyPressed(KEY_RIGHT)) {
+        *personagemSelecionado = (*personagemSelecionado + 1) % 4;
+    }
+
+    if (IsKeyPressed(KEY_A) || IsKeyPressed(KEY_LEFT)) {
+        *personagemSelecionado = (*personagemSelecionado + 3) % 4;
+    }
+
+    if (IsKeyPressed(KEY_SPACE)) return ACAO_CONFIRMAR_PERSONAGEM;
+
+    if (IsKeyPressed(KEY_END)) return ACAO_VOLTAR_MENU;
+
+    BeginDrawing();
+
+    ClearBackground((Color){15, 18, 25, 255});
+
+    int largura = GetScreenWidth();
+    int altura = GetScreenHeight();
+
+    DrawText("SELECIONE SEU PERSONAGEM", largura / 2 - 250, 60, 35, WHITE);
+
+    int larguraCartao = 170;
+    int alturaCartao = 220;
+    int espacamento = 25;
+
+    int inicioX = (largura - (4 * larguraCartao + 3 * espacamento)) / 2;
+
+    int y = altura / 2 - 130;
+
+    for (int i = 0; i < 4; i++) {
+
+        int x = inicioX + i * (larguraCartao + espacamento);
+
+        Color corBorda = (i == *personagemSelecionado)
+            ? RED : DARKGRAY;
+
+        Color corFundo = (i == *personagemSelecionado)
+            ? (Color){55, 25, 30, 255}
+            : (Color){30, 33, 42, 255};
+
+        DrawRectangle(x, y, larguraCartao,
+                      alturaCartao, corFundo);
+
+        DrawRectangleLinesEx(
+            (Rectangle){x, y, larguraCartao, alturaCartao},
+            3, corBorda
+        );
+
+        DrawTexturePro(
+            sprites[i],
+            (Rectangle){0, 0,sprites[i].width, sprites[i].height},
+            (Rectangle){x + 20, y + 20, larguraCartao - 40, 140},
+            (Vector2){0, 0},
+            0, WHITE
+        );
+
+        int tamanhoTexto = MeasureText(nomes[i], 20);
+
+        DrawText(
+            nomes[i],
+            x + (larguraCartao - tamanhoTexto) / 2,
+            y + 175,
+            20,
+            WHITE
+        );
+    }
+
+    int indice = *personagemSelecionado;
+
+    DrawRectangle(
+        largura / 2 - 230,
+        altura - 150,
+        460, 55,
+        DARKGRAY
+    );
+
+    const char *instrucoes = "SETAS: SELECIONAR   SPACE: CONFIRMAR   ESC: VOLTAR";
+
+    int larguraTexto = MeasureText(instrucoes, 16);
+
+    DrawText(
+        instrucoes,
+        (largura - larguraTexto) / 2,
+        altura - 45,
+        16,
+        LIGHTGRAY
+    );
+
+    EndDrawing();
+
+    return ACAO_NENHUMA;
+}
+
 ACAO_MENU atualizarDesenharMenuInicial(bool temSaveDisponivel) {
     ACAO_MENU acao = ACAO_NENHUMA;
 
@@ -47,6 +158,7 @@ ACAO_MENU atualizarDesenharMenuInicial(bool temSaveDisponivel) {
     EndDrawing();
     return acao;
 }
+
 
 ACAO_MENU atualizarDesenharMenuPausa(bool jogoSalvoFeedback) {
     ACAO_MENU acao = ACAO_NENHUMA;
