@@ -92,8 +92,8 @@ A navegação pelos menus é realizada pelas seguintes teclas:
 |---|---|
 | W ou ↑ | Selecionar opção anterior |
 | S ou ↓ | Selecionar próxima opção |
-| ESPAÇO | Confirmar a opção selecionada (SIM) |
-| ESC | Voltar ou cancelar (NÃO) |
+| ESPAÇO | Interagir ou confirmar |
+| ESC | Pausar, retomar jogo ou voltar |
 
 No menu inicial, é possível iniciar uma nova partida, carregar um jogo salvo ou sair. Antes de uma nova partida, o jogador pode selecionar um personagem.
 
