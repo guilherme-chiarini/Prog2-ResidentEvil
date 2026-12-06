@@ -84,16 +84,16 @@ Também é possível iniciar o jogo diretamente pelo arquivo `ResidentEvil.exe`,
 
 ## 6. Como jogar
 
-### Menus
-
-A navegação pelos menus é realizada pelas seguintes teclas:
+### Controles 
 
 | Tecla | Ação |
 |---|---|
-| W ou ↑ | Selecionar opção anterior |
-| S ou ↓ | Selecionar próxima opção |
-| ESPAÇO | Interagir ou confirmar |
-| ESC | Pausar, retomar jogo ou voltar |
+| W ou ↑ | Movimentar-se para cima |
+| A ou ← | Movimentar-se para a esquerda |
+| S ou ↓ | Movimentar-se para baixo |
+| D ou → | Movimentar-se para a direita |
+| ESPAÇO | Interagir / Confirmar |
+| ESC | Pausar / Retomar jogo|
 
 No menu inicial, é possível iniciar uma nova partida, carregar um jogo salvo ou sair. Antes de uma nova partida, o jogador pode selecionar um personagem.
 
@@ -109,55 +109,6 @@ A conclusão das entregas necessárias libera a saída do mapa e permite avança
 
 ## 7. Salvamento
 
-O jogo permite salvar o progresso e carregar uma partida anteriormente armazenada. Os dados são gravados em arquivo binário, identificado como `save.bin`.
+O jogo permite salvar o progresso e carregar uma partida anteriormente armazenada. Os dados são gravados em arquivo binário, identificado como `save.dat`.
 
 O arquivo de salvamento é gerado pelo próprio programa durante a execução.
-
-## 8. Organização do projeto
-
-```text
-ResidentEvil-SupplyRun/
-│
-├── source/
-│   ├── main.c
-│   ├── jogo.c
-│   ├── mapa.c
-│   ├── jogador.c
-│   ├── kits.c
-│   ├── zumbis.c
-│   ├── interface.c
-│   ├── menu.c
-│   ├── eventos.c
-│   ├── fase.c
-│   ├── colisao.c
-│   └── save.c
-│
-├── include/
-│   ├── tipos.h
-│   ├── jogo.h
-│   ├── mapa.h
-│   ├── jogador.h
-│   ├── kits.h
-│   ├── zumbis.h
-│   ├── interface.h
-│   ├── menu.h
-│   ├── eventos.h
-│   ├── fase.h
-│   ├── colisao.h
-│   ├── save.h
-│   └── logica.h
-│
-├── assets/
-│   ├── personagens/
-│   └── kits/
-│
-├── mapas/
-│   ├── mapa1.txt
-│   └── mapa2.txt
-│
-├── saves/
-│
-└── README.md
-```
-
-A estrutura acima apresenta os principais diretórios e arquivos do projeto. O diretório `saves` é utilizado para armazenar os dados das partidas salvas.
