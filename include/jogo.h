@@ -42,4 +42,6 @@ bool inicializarJogo(JOGO *jogo, const char *caminhoMapa);
 void atualizarJogo(JOGO *jogo, float delta, bool simulacaoAtiva);
 void liberarJogo(JOGO *jogo);
 
+void registrarEntradaFase(JOGO *jogo);
+
 #endif

@@ -103,23 +103,31 @@ int main(void) {
 
                 if (jogo.vitoria) {
                     int proximaFase = jogo.fase + 1;
+
+                    int pontuacaoAtual = jogo.jogador.pontuacao;
+                    int vidasAtuais = jogo.jogador.vida;
                     PERSONAGEM personagemAtual = jogo.jogador.personagem;
 
                     liberarJogo(&jogo);
 
                     if (proximaFase <= QUANTIDADE_MAPAS && inicializarJogo(&jogo, mapas[proximaFase - 1])) {
+
                         jogo.fase = proximaFase;
+
+                        jogo.jogador.pontuacao = pontuacaoAtual;
+                        jogo.jogador.vida = vidasAtuais;
                         jogo.jogador.personagem = personagemAtual;
 
+                        registrarEntradaFase(&jogo);
+
                     } else {
-                        // Venceu todas as fases!
                         campanhaVencida = true;
                         remove(ARQUIVO_SAVE);
                         temSaveDisponivel = false;
                         telaAtual = TELA_VITORIA;
                     }
+
                 } else {
-                    // Derrota (vidas zeradas)
                     motivoDerrota = (jogo.jogador.vida <= 0) ? "Suas vidas acabaram!" : "Tempo esgotado!";
                     liberarJogo(&jogo);
                     campanhaVencida = false;
@@ -130,7 +138,6 @@ int main(void) {
             }
         }
         else if (telaAtual == TELA_PAUSA) {
-            // Atualiza apenas eventos temporais sem descontar cronometro (simulacaoAtiva = false)
             atualizarJogo(&jogo, GetFrameTime(), false);
 
             ACAO_MENU acao = atualizarDesenharMenuPausa(jogoSalvoFeedback);

@@ -4,6 +4,7 @@
 #include "jogador.h"
 
 #include <stdlib.h>
+#include <stdio.h>
 
 bool inicializarJogo(JOGO *jogo, const char *caminhoMapa) {
     if (jogo == NULL || caminhoMapa == NULL)
